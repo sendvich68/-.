@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.10)
 project(drive3d)
 
-set(RAYLIB_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../raylib" CACHE PATH "raylib path")
+set(RAYLIB_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../raylib" CACHE PATH "raylib path")
 add_subdirectory(${RAYLIB_PATH} ${CMAKE_CURRENT_BINARY_DIR}/raylib)
 
-add_library(main SHARED src/main.cpp)
+# Указываем новый путь к main.cpp
+add_library(main SHARED src/main/cpp/main.cpp)
 
 target_link_libraries(main
     raylib
