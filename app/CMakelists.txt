@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.10)
 project(drive3d)
 
+# raylib лежит в корне репозитория (на 2 уровня выше папки app/)
 set(RAYLIB_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../raylib" CACHE PATH "raylib path")
 add_subdirectory(${RAYLIB_PATH} ${CMAKE_CURRENT_BINARY_DIR}/raylib)
 
-# Указываем новый путь к main.cpp
+# Исходник лежит в app/src/main/cpp/main.cpp
 add_library(main SHARED src/main/cpp/main.cpp)
 
 target_link_libraries(main
