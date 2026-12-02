@@ -1,0 +1,5 @@
+mkdir my_folder
+touch my_folder/.gitkeep
+git add my_folder/.gitkeep
+git commit -m "Добавить пустую папку raylib"
+git push
