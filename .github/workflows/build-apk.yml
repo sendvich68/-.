@@ -18,8 +18,25 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # --- РУЧНАЯ УСТАНОВКА ANDROID SDK (вместо проблемного setup-android) ---
+      - name: Setup Android SDK manually
+        run: |
+          # Скачиваем последние cmdline-tools
+          mkdir -p $HOME/android-sdk/cmdline-tools
+          cd $HOME/android-sdk/cmdline-tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O tools.zip
+          unzip -q tools.zip
+          mv cmdline-tools latest
+          rm tools.zip
+          
+          # Добавляем в PATH
+          echo "$HOME/android-sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          echo "ANDROID_HOME=$HOME/android-sdk" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> $GITHUB_ENV
+          
+          # Принимаем лицензии и ставим нужные пакеты (platform-tools, platforms, build-tools)
+          yes | $HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Setup Android NDK
         uses: nttld/setup-ndk@v1
@@ -29,7 +46,8 @@ jobs:
           add-to-path: true
 
       - name: Install CMake
-        run: yes | sdkmanager "cmake;3.22.1" || true
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "cmake;3.22.1"
 
       - name: Install Gradle
         run: |
@@ -43,6 +61,7 @@ jobs:
       - name: Build APK
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+          ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
